@@ -5,7 +5,6 @@ RUN npm install
 COPY . .
 RUN npm run build
 
-
 FROM nginx:1.31-alpine
 COPY --from=build /app/dist/demo-devops-cda-front/browser /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
