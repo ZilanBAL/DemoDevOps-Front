@@ -1,0 +1,35 @@
+name: Docker Image CI
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+
+jobs:
+
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Build the Docker image
+      run: docker build -t zilobal/demo-devops-cda-front .
+
+    - name: extract version from package.json
+      run: echo "VERSION=$(jq -r '.version' package.json)" >> $GITHUB_ENV
+
+    - name: TAG the Docker image
+      run: docker tag zilobal/demo-devops-cda-front zilobal/demo-devops-cda-front:${{ env.VERSION }}
+
+    - name: Log in to Docker Hub
+      uses: docker/login-action@v4
+      with:
+        username: zilobal
+        password: ${{ secrets.DOCKER_PASSWORD }}
+
+    - name: Push Docker images
+      run: |
+        docker push zilobal/demo-devops-cda-front 
+        docker push zilobal/demo-devops-cda-front:${{ env.VERSION }}
